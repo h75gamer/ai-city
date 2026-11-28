@@ -21,8 +21,8 @@ const CONFIG = {
   feedKeep: 1000,            // عدد الأحداث في state.json (الأقدم ينتقل للأرشيف)
   archiveDir: 'archive',
   apiKey: process.env.GEMINI_API_KEY || '',
-  model: process.env.GEMINI_MODEL || 'gemini-flash-latest',
-  fallbackModel: 'gemini-flash-lite-latest',
+  model: process.env.GEMINI_MODEL || 'gemini-flash-lite-latest',
+  fallbackModel: 'gemini-flash-latest',
   maxAiCalls: 2
 };
 
@@ -72,6 +72,7 @@ async function gemini(model, prompt) {
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': CONFIG.apiKey },
+    signal: AbortSignal.timeout(25000),
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: 'أنت راوي لعبة محاكاة مدينة اسمها AI City. تكتب بالعربية بلهجة سعودية خفيفة، بجمل قصيرة ودرامية، بدون أي وصف عنيف أو دموي أو مؤذٍ. أعد النص المطلوب فقط بدون مقدمات.' }] },
       contents: [{ role: 'user', parts: [{ text: prompt }] }],

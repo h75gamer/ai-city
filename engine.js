@@ -27,6 +27,7 @@ window.AC = window.AC || {};
   AC.byId = byId;
 
   function major(state, entry, a, b) {
+    if (a && a.npc && (!b || b.npc)) return;
     if (AC.AI && AC.AI.onMajor) AC.AI.onMajor(state, entry, a, b);
   }
 
@@ -231,8 +232,9 @@ window.AC = window.AC || {};
     if (al) add('ally', 0.3 + t('ambitious') * 0.2 + t('manip') * 0.2 + t('social') * 0.2, al);
 
     add('idle', 0.15);
-    opts.sort((a, b) => b.u - a.u);
-    return opts[0];
+    const allowed = r.npc ? opts.filter(o => AC.NPC_ACTIONS.includes(o.action)) : opts;
+    allowed.sort((a, b) => b.u - a.u);
+    return allowed[0] || { action: 'idle', u: 0 };
   }
 
   // ---------------------------------------------------------------
@@ -298,7 +300,7 @@ window.AC = window.AC || {};
     if (U.chance(p)) {
       r.job = jobId;
       clampMood(r, 15);
-      AC.feed(state, 'eco', `${r.name} ${G(r, 'لقى', 'لقت')} شغل جديد: ${AC.JOBS[jobId].name}.`, [r.id]);
+      if (!r.npc) AC.feed(state, 'eco', `${r.name} ${G(r, 'لقى', 'لقت')} شغل جديد: ${AC.JOBS[jobId].name}.`, [r.id]);
       AC.addHistory(r, state, G(r, 'توظف', 'توظفت') + ': ' + AC.JOBS[jobId].name);
       bubble(r, G(r, 'توظفت!', 'توظفت!'));
     } else {
@@ -685,7 +687,7 @@ window.AC = window.AC || {};
       else if (r.cls === 'middle' && r.money > 22000) r.cls = 'rich';
       else if (r.cls === 'middle' && r.money < 300 && !r.business) r.cls = 'poor';
       else if (r.cls === 'rich' && r.money < 6000 && !r.business) r.cls = 'middle';
-      if (old !== r.cls) {
+      if (old !== r.cls && !r.npc) {
         r.home = AC.HOME_BY_CLASS[r.cls];
         const order = ['poor', 'middle', 'rich'];
         const up = order.indexOf(r.cls) > order.indexOf(old);

@@ -17,7 +17,7 @@ AC.AI = {
 
   async init() {
     try {
-      const res = await fetch('/api/status');
+      const res = await fetch('api/status', { cache: 'no-store' });
       const data = await res.json();
       this.available = Boolean(data.ai);
       this.model = data.model || '';
@@ -34,7 +34,7 @@ AC.AI = {
 
   async request(prompt) {
     try {
-      const res = await fetch('/api/ai', {
+      const res = await fetch('api/ai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt })

@@ -318,3 +318,9 @@ button, input, select { font-family: inherit; }
   .event-grid { grid-template-columns: 1fr; }
   .drawer { width: auto; right: 12px; }
 }
+
+/* ============ المدينة الحية ============ */
+.live-badge { display: none; font-size: 13px; font-weight: 700; color: var(--pink); }
+.live-mode .live-badge { display: inline-flex; align-items: center; gap: 4px; }
+.live-mode #speedBtns button[data-speed] { display: none; }
+@media (max-width: 640px) { .live-mode .live-badge { font-size: 11.5px; } }

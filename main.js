@@ -138,6 +138,7 @@ AC.main = (function () {
   }
 
   function advanceDay() {
+    if (AC.live.enabled) { AC.live.command({ cmd: 'advance' }, 'تقديم يوم كامل'); return; }
     snapAll();
     do { AC.tick(state); } while (state.T % 4 !== 0);
     snapAll();
@@ -152,6 +153,7 @@ AC.main = (function () {
   }
 
   function resetCity() {
+    if (AC.live.enabled) { AC.live.command({ cmd: 'reset' }, 'إعادة ضبط المدينة'); return; }
     AC.clearSave();
     const fresh = AC.newState();
     fresh.settings.theme = state.settings.theme;
@@ -175,7 +177,7 @@ AC.main = (function () {
     const dt = Math.min(100, now - last);
     last = now;
     const speed = state.settings.speed;
-    if (speed > 0) {
+    if (!AC.live.enabled && speed > 0) {
       acc += dt * speed;
       if (acc >= BASE_TICK_MS) { acc = 0; doTick(); }
     }
@@ -187,24 +189,49 @@ AC.main = (function () {
     AC.gfx.draw(ctx, state, now, view, { selectedId: AC.ui.selectedId, hoverId });
     if (now - lastUi > 250) {
       lastUi = now;
-      AC.ui.renderClock(acc / BASE_TICK_MS);
+      AC.ui.renderClock(AC.live.enabled ? AC.live.progress(state) : acc / BASE_TICK_MS);
     }
     if (now - lastSave > 15000) { lastSave = now; AC.save(state); }
     requestAnimationFrame(loop);
   }
 
   // ---------------- البداية ----------------
-  function start() {
-    state = AC.load() || AC.newState();
-    AC.state = state;
+  // ---------------- المدينة الحية (GitHub) ----------------
+  async function poll() {
+    const remote = await AC.live.fetchState();
+    if (!remote) return;
+    if (remote.updatedAt === state.updatedAt && remote.T === state.T) return;
+    const newDay = remote.T !== state.T;
+    AC.live.apply(state, remote);
+    AC.ui.renderFeed();
+    AC.ui.renderStats();
+    AC.ui.renderActiveEvents();
+    AC.ui.renderAIStatus();
+    if (document.getElementById('tab-people').classList.contains('active')) AC.ui.renderPeople();
+    if (AC.ui.selectedId != null) AC.ui.renderInspector();
+    if (newDay) AC.ui.toast('تحديث من المدينة · اليوم ' + (Math.floor(AC.curT(state) / 4) + 1) + ' · ' + AC.PERIODS[AC.curT(state) % 4]);
+  }
+
+  async function start() {
     canvas = document.getElementById('city');
     ctx = canvas.getContext('2d');
     AC.gfx.init();
+    const remote = await AC.live.fetchState();
+    if (remote) {
+      AC.live.enabled = true;
+      state = AC.live.prepare(remote);
+      AC.save = s => AC.live.savePrefs(s);
+      document.body.classList.add('live-mode');
+    } else {
+      state = AC.load() || AC.newState();
+    }
+    AC.state = state;
     AC.ui.init();
     setupInput();
     AC.AI.init();
-    // أول دورة فوراً عشان المدينة تبدأ تتحرك
-    if (state.T === 0) doTick();
+    if (AC.live.enabled) setInterval(poll, AC.LIVE_CONFIG.pollMs);
+    // أول دورة فوراً عشان المدينة تبدأ تتحرك (الوضع المحلي)
+    else if (state.T === 0) doTick();
     window.addEventListener('beforeunload', () => AC.save(state));
     document.addEventListener('visibilitychange', () => { if (document.hidden) AC.save(state); });
     requestAnimationFrame(t => { last = t; loop(t); });

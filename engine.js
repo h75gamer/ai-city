@@ -18,7 +18,7 @@ window.AC = window.AC || {};
     const entry = { id: state.nextFeedId++, T: state.T, type, text, actors: actorIds || [] };
     if (extra) Object.assign(entry, extra);
     state.feed.unshift(entry);
-    if (state.feed.length > 300) state.feed.length = 300;
+    if (state.feed.length > (AC.FEED_CAP || 300)) state.feed.length = (AC.FEED_CAP || 300);
     if (AC.onFeed) AC.onFeed(entry);
     return entry;
   };

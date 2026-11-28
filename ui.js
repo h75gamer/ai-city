@@ -8,6 +8,7 @@ AC.ui = (function () {
   const U = AC.util;
   const filters = new Set(Object.keys(AC.FEED_TYPES));
   let selectedId = null;
+  let feedLimit = 150;
   let addGender = 'm', addClass = 'middle';
   const addTraits = new Set();
 
@@ -52,10 +53,17 @@ AC.ui = (function () {
   function renderFeed() {
     const list = $('feedList');
     list.innerHTML = '';
-    const items = AC.state.feed.filter(e => filters.has(e.type)).slice(0, 150);
+    const all = AC.state.feed.filter(e => filters.has(e.type));
+    const items = all.slice(0, feedLimit);
     if (!items.length) { list.innerHTML = '<li class="empty">ما فيه أحداث بهذا النوع للحين.</li>'; return; }
     const frag = document.createDocumentFragment();
     items.forEach(e => frag.appendChild(feedItem(e)));
+    if (all.length > feedLimit) {
+      const more = document.createElement('li');
+      more.innerHTML = `<button class="btn small" style="width:100%;justify-content:center"><i class="ti ti-chevrons-down"></i> عرض أحداث أقدم (${all.length - feedLimit})</button>`;
+      more.querySelector('button').onclick = () => { feedLimit += 150; renderFeed(); };
+      frag.appendChild(more);
+    }
     list.appendChild(frag);
   }
 
@@ -65,7 +73,7 @@ AC.ui = (function () {
     const empty = list.querySelector('.empty');
     if (empty) empty.remove();
     list.insertBefore(feedItem(e), list.firstChild);
-    while (list.children.length > 150) list.removeChild(list.lastChild);
+    while (list.children.length > feedLimit + 1) list.removeChild(list.lastChild);
   }
 
   // ---------------- السكان ----------------
@@ -111,6 +119,11 @@ AC.ui = (function () {
     $('dayLabel').textContent = 'اليوم ' + (Math.floor(cur / 4) + 1);
     $('periodLabel').textContent = AC.PERIODS[cur % 4];
     $('periodProgress').style.width = Math.round((progress || 0) * 100) + '%';
+    const lb = $('liveBadge');
+    if (lb && AC.live.enabled) {
+      const mins = Math.max(0, Math.ceil(((st.tickMinutes || 15) * 60000 - (Date.now() - (st.lastRun || Date.now()))) / 60000));
+      lb.innerHTML = '<i class="ti ti-broadcast"></i> مباشر · ' + (mins > 0 ? 'التحديث الجاي بعد ' + mins + ' د' : 'التحديث قريب...');
+    }
   }
 
   function renderSpeed() {
@@ -126,6 +139,7 @@ AC.ui = (function () {
       d.className = 'event-card';
       d.innerHTML = `<div class="eh"><i class="ti ${ev.icon}"></i>${ev.name}</div><p>${ev.desc}</p><button class="btn small">${ev.days ? 'أطلق (' + ev.days + (ev.days === 1 ? ' يوم' : ' أيام') + ')' : 'أطلق الآن'}</button>`;
       d.querySelector('button').onclick = () => {
+        if (AC.live.enabled) { AC.live.command({ cmd: 'event', id }, 'حدث عام: ' + ev.name); return; }
         AC.triggerCityEvent(AC.state, id);
         renderActiveEvents();
         AC.save(AC.state);
@@ -159,6 +173,19 @@ AC.ui = (function () {
     const st = AC.state;
     const info = $('aiInfo');
     $('aiToggle').checked = st.settings.aiEnabled;
+    if (AC.live.enabled) {
+      $('aiToggle').parentElement.style.display = 'none';
+      if (st.aiOn) {
+        pill.className = 'ai-pill on';
+        pill.title = 'Gemini متصل عبر GitHub';
+        info.innerHTML = 'متصل ✓ عن طريق مفتاحك المحفوظ في GitHub Secrets. كل ربع ساعة يكتب حوارات بعد الأحداث المهمة، وأفكار أعمق لبعض السكان (تظهر في ملف الساكن بعلامة Gemini).';
+      } else {
+        pill.className = 'ai-pill off';
+        pill.title = 'Gemini غير مفعّل';
+        info.innerHTML = 'غير مفعّل. المدينة شغالة بالكامل بدونه.<br>لتفعيله: في مستودعك على GitHub ادخل <b>Settings ← Secrets and variables ← Actions ← New repository secret</b>، الاسم <b>GEMINI_API_KEY</b> والقيمة مفتاحك من Google AI Studio. يتفعّل من التحديث الجاي.';
+      }
+      return;
+    }
     if (!AC.AI.available) {
       pill.className = 'ai-pill off';
       pill.title = 'Gemini غير مفعّل — المحاكاة شغالة بالمحرك المحلي';
@@ -290,6 +317,10 @@ AC.ui = (function () {
 
   function addResident(opts) {
     const st = AC.state;
+    if (AC.live.enabled) {
+      AC.live.command(Object.assign({ cmd: 'add' }, opts), 'إضافة ساكن ' + opts.name);
+      return null;
+    }
     const r = AC.createResident(st, opts);
     st.residents.push(r);
     AC.feed(st, 'city', `وصل ساكن جديد للمدينة: ${r.name} (${r.age} سنة، ${AC.CLASSES[r.cls].label}) وسكن في ${AC.PLACES[r.home].name}.`, [r.id]);
@@ -310,7 +341,7 @@ AC.ui = (function () {
     const cls = U.pick(['poor', 'poor', 'middle', 'middle', 'rich']);
     const keys = Object.keys(AC.TRAITS).sort(() => Math.random() - 0.5).slice(0, U.randInt(1, 3));
     const r = addResident({ name, gender, age: U.randInt(19, 70), cls, traits: keys });
-    open(r.id);
+    if (r) open(r.id);
   }
 
   // ---------------- تنبيه وتأكيد ----------------
@@ -398,7 +429,7 @@ AC.ui = (function () {
       $('fName').value = '';
       addTraits.clear();
       renderTraitChips();
-      open(r.id);
+      if (r) open(r.id);
     };
     ['fName', 'fAge'].forEach(id => $(id).addEventListener('input', () => $('fErr').textContent = ''));
     $('btnRandom').onclick = randomResident;

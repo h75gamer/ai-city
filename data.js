@@ -87,27 +87,49 @@ AC.ACTION_LABELS_F = {
 };
 AC.actionLabel = r => ((r.gender === 'f' ? AC.ACTION_LABELS_F : AC.ACTION_LABELS)[r.action] || '');
 
-// الشخصيات الأولى في المدينة
+// الشخصيات الرئيسية الثمانية — كل واحد من طبقة مختلفة (يتحكم فيهم الذكاء الاصطناعي بالكامل)
 AC.STARTER_RESIDENTS = [
-  { name: 'فهد', gender: 'm', age: 45, cls: 'rich', traits: ['ambitious', 'greedy', 'manip'], business: 'مكتب عقار' },
-  { name: 'نورة', gender: 'f', age: 38, cls: 'rich', traits: ['empathic', 'cautious'] },
-  { name: 'هند', gender: 'f', age: 33, cls: 'rich', traits: ['social', 'manip'], business: 'بوتيك ملابس' },
-  { name: 'خالد', gender: 'm', age: 52, cls: 'middle', traits: ['peaceful', 'empathic'], job: 'shop' },
-  { name: 'سارة', gender: 'f', age: 27, cls: 'middle', traits: ['ambitious', 'social'], job: 'office' },
-  { name: 'ياسر', gender: 'm', age: 24, cls: 'middle', traits: ['rebel', 'social'], job: 'cafe' },
-  { name: 'حمد', gender: 'm', age: 71, cls: 'middle', traits: ['peaceful', 'cautious'] },
-  { name: 'ريم', gender: 'f', age: 30, cls: 'middle', traits: ['rebel', 'greedy'], job: 'shop' },
-  { name: 'عادل', gender: 'm', age: 34, cls: 'poor', traits: ['greedy', 'manip', 'rebel'] },
-  { name: 'منصور', gender: 'm', age: 41, cls: 'poor', traits: ['peaceful', 'lazy'], job: 'factory' },
-  { name: 'سعيد', gender: 'm', age: 29, cls: 'poor', traits: ['ambitious', 'cautious'], job: 'factory' },
-  { name: 'ليلى', gender: 'f', age: 22, cls: 'poor', traits: ['empathic', 'social'], job: 'cafe' }
+  { name: 'فهد', gender: 'm', age: 52, cls: 'rich', money: 60000, tier: 'ملياردير', traits: ['ambitious', 'greedy', 'manip'], business: 'شركة عقار',
+    bio: 'يملك نص عقارات المدينة. يبتسم للكل، بس ما يسوي شي إلا إذا كان له فيه مصلحة.' },
+  { name: 'نورة', gender: 'f', age: 38, cls: 'rich', money: 24000, tier: 'سيدة أعمال', traits: ['empathic', 'cautious'], business: 'بوتيك ملابس',
+    bio: 'بنت مشروعها من الصفر. قلبها طيب وتساعد المحتاج، لكنها حذرة وما تثق بسرعة.' },
+  { name: 'خالد', gender: 'm', age: 47, cls: 'middle', money: 9000, tier: 'تاجر', traits: ['peaceful', 'social'], business: 'بقالة',
+    bio: 'صاحب بقالة الحي. يعرف أخبار الكل، ويحب الهدوء ويكره المشاكل.' },
+  { name: 'سارة', gender: 'f', age: 29, cls: 'middle', money: 3500, tier: 'موظفة', traits: ['ambitious', 'social'], job: 'office',
+    bio: 'موظفة مكتب تحلم تفتح شركتها. تشتغل زيادة وتدوّر أي فرصة تكبّرها.' },
+  { name: 'ياسر', gender: 'm', age: 23, cls: 'middle', money: 1200, tier: 'شاب طموح', traits: ['rebel', 'social', 'ambitious'], job: 'cafe',
+    bio: 'يشتغل في المقهى ويحس إن المدينة ظالمة. متمرد، بس عنده أحلام كبيرة.' },
+  { name: 'سعيد', gender: 'm', age: 31, cls: 'poor', money: 600, tier: 'عامل', traits: ['cautious', 'ambitious'], job: 'factory',
+    bio: 'عامل في المصنع. يجمع الريال على الريال، وحذر من كل شي وكل أحد.' },
+  { name: 'ليلى', gender: 'f', age: 21, cls: 'poor', money: 200, tier: 'فقيرة', traits: ['empathic', 'social'], job: 'cafe',
+    bio: 'تعيش في الحي الشعبي وتساعد الكل رغم إنها ما تملك شي.' },
+  { name: 'عادل', gender: 'm', age: 35, cls: 'poor', money: 40, tier: 'عاطل', traits: ['greedy', 'manip', 'rebel'],
+    bio: 'خسر كل شي من سنين. ذكي ومتلاعب، ومستعد يسوي أي شي عشان يرجع فوق.' }
 ];
 
 AC.STARTER_RELATIONS = [
-  ['خالد', 'حمد', 55, 70],
-  ['ليلى', 'سعيد', 30, 50],
-  ['فهد', 'هند', 35, 40],
-  ['عادل', 'فهد', -25, 10],
+  ['خالد', 'ليلى', 30, 55],
+  ['فهد', 'نورة', 20, 35],
+  ['عادل', 'فهد', -30, 5],
   ['سارة', 'ياسر', 25, 40],
-  ['نورة', 'ليلى', 20, 45]
+  ['نورة', 'ليلى', 25, 50],
+  ['سعيد', 'ياسر', 15, 40]
 ];
+
+// سكان عاديين: يتحكم فيهم الذكاء الاصطناعي لكن بشكل محدود جداً
+// (شغل، أكل، نوم، تمشّي — بدون دراما أو جرائم أو تحالفات)
+AC.NPC_RESIDENTS = [
+  { name: 'منصور', gender: 'm', age: 44, cls: 'poor', job: 'factory', npc: true },
+  { name: 'هند', gender: 'f', age: 34, cls: 'middle', job: 'shop', npc: true },
+  { name: 'حمد', gender: 'm', age: 68, cls: 'middle', npc: true },
+  { name: 'ريم', gender: 'f', age: 27, cls: 'middle', job: 'office', npc: true },
+  { name: 'تركي', gender: 'm', age: 39, cls: 'rich', npc: true },
+  { name: 'أمل', gender: 'f', age: 25, cls: 'poor', job: 'cafe', npc: true },
+  { name: 'ماجد', gender: 'm', age: 30, cls: 'middle', job: 'shop', npc: true },
+  { name: 'جود', gender: 'f', age: 19, cls: 'poor', npc: true },
+  { name: 'نايف', gender: 'm', age: 55, cls: 'poor', job: 'factory', npc: true },
+  { name: 'لمى', gender: 'f', age: 41, cls: 'rich', npc: true }
+];
+
+// الأفعال المسموحة للسكان العاديين
+AC.NPC_ACTIONS = ['sleep', 'eat', 'work', 'seekJob', 'relax', 'idle'];

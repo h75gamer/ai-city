@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI City · مدينة الذكاء الاصطناعي</title>
+  <meta name="description" content="مدينة محاكاة تفاعلية يسكنها وكلاء ذكاء اصطناعي مستقلون يقررون مصيرهم بأنفسهم.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
+
+  <!-- الشريط العلوي -->
+  <header class="topbar glass">
+    <div class="brand">
+      <i class="ti ti-building-skyscraper"></i>
+      <div>
+        <strong>AI City</strong>
+        <small>مدينة يسكنها ذكاء اصطناعي</small>
+      </div>
+    </div>
+
+    <div class="clock">
+      <span id="dayLabel" class="day">اليوم 1</span>
+      <span id="periodLabel" class="period-pill">صباح</span>
+      <div class="period-bar"><i id="periodProgress"></i></div>
+    </div>
+
+    <div class="speed" id="speedBtns">
+      <button data-speed="0" title="إيقاف مؤقت"><i class="ti ti-player-pause"></i></button>
+      <button data-speed="1">1x</button>
+      <button data-speed="2">2x</button>
+      <button data-speed="5">5x</button>
+      <button id="btnDay" class="day-btn" title="تقديم يوم كامل"><i class="ti ti-player-track-next"></i> يوم</button>
+    </div>
+
+    <div class="top-actions">
+      <span id="aiStatus" class="ai-pill off"><i class="ti ti-sparkles"></i> <span>Gemini</span></span>
+      <button id="btnTheme" class="icon-btn" title="الوضع الفاتح / الداكن"><i class="ti ti-sun"></i></button>
+      <button id="btnReset" class="icon-btn danger" title="إعادة ضبط المدينة"><i class="ti ti-refresh"></i></button>
+    </div>
+  </header>
+
+  <div id="eventBanner" class="event-banner"></div>
+
+  <main class="layout">
+    <!-- الخريطة -->
+    <section class="map-col">
+      <div class="map-wrap glass">
+        <canvas id="city" width="1020" height="660"></canvas>
+        <div class="map-tools">
+          <button id="zoomIn" title="تقريب"><i class="ti ti-zoom-in"></i></button>
+          <button id="zoomOut" title="إبعاد"><i class="ti ti-zoom-out"></i></button>
+          <button id="zoomFit" title="عرض المدينة كاملة"><i class="ti ti-maximize"></i></button>
+        </div>
+        <div class="map-hint"><i class="ti ti-hand-click"></i> اضغط على أي ساكن لفتح ملفه · اسحب للتنقل · عجلة الماوس للتقريب</div>
+      </div>
+      <div id="statsBar" class="stats glass"></div>
+    </section>
+
+    <!-- اللوحة الجانبية -->
+    <aside class="side glass">
+      <nav class="tabs" id="tabs">
+        <button data-tab="feed" class="active"><i class="ti ti-broadcast"></i> السجل</button>
+        <button data-tab="people"><i class="ti ti-users"></i> السكان</button>
+        <button data-tab="add"><i class="ti ti-user-plus"></i> إضافة</button>
+        <button data-tab="events"><i class="ti ti-bolt"></i> أحداث</button>
+      </nav>
+
+      <div class="tab-body">
+        <!-- سجل الأحداث -->
+        <div class="tab active" id="tab-feed">
+          <div class="filters" id="feedFilters"></div>
+          <ul class="feed" id="feedList"></ul>
+        </div>
+
+        <!-- السكان -->
+        <div class="tab" id="tab-people">
+          <div class="people-head">
+            <span id="peopleCount"></span>
+            <select id="peopleSort">
+              <option value="money">ترتيب: الأغنى</option>
+              <option value="mood">ترتيب: المزاج</option>
+              <option value="name">ترتيب: الاسم</option>
+            </select>
+          </div>
+          <ul class="people" id="peopleList"></ul>
+        </div>
+
+        <!-- إضافة ساكن -->
+        <div class="tab" id="tab-add">
+          <form id="addForm" class="add-form" novalidate>
+            <label class="field">
+              <span>الاسم</span>
+              <input id="fName" maxlength="20" placeholder="مثلاً: بندر" autocomplete="off">
+            </label>
+            <div class="field">
+              <span>الجنس</span>
+              <div class="seg" id="fGender">
+                <button type="button" data-v="m" class="active"><i class="ti ti-man"></i> ذكر</button>
+                <button type="button" data-v="f"><i class="ti ti-woman"></i> أنثى</button>
+              </div>
+            </div>
+            <label class="field">
+              <span>العمر</span>
+              <input id="fAge" type="number" min="18" max="85" value="28">
+            </label>
+            <div class="field">
+              <span>الوضع المالي</span>
+              <div class="seg" id="fClass">
+                <button type="button" data-v="poor">فقير</button>
+                <button type="button" data-v="middle" class="active">متوسط</button>
+                <button type="button" data-v="rich">غني</button>
+              </div>
+            </div>
+            <div class="field">
+              <span>السمات الشخصية <small>(حتى ٣)</small></span>
+              <div class="chips" id="fTraits"></div>
+            </div>
+            <div class="form-err" id="fErr"></div>
+            <div class="form-actions">
+              <button type="submit" class="btn primary"><i class="ti ti-plus"></i> أضف للمدينة</button>
+              <button type="button" id="btnRandom" class="btn"><i class="ti ti-dice-5"></i> ساكن عشوائي</button>
+            </div>
+            <p class="note"><i class="ti ti-info-circle"></i> ما تقدر تعطي السكان أوامر. بعد ما تضيفه، يقرر كل شيء بنفسه حسب شخصيته وظروفه.</p>
+          </form>
+        </div>
+
+        <!-- الأحداث العامة -->
+        <div class="tab" id="tab-events">
+          <p class="note"><i class="ti ti-crown"></i> أنت المؤسس: ما تتحكم في الناس، لكن تقدر تغيّر ظروف المدينة كلها.</p>
+          <div class="event-grid" id="eventGrid"></div>
+          <h4 class="sub-title"><i class="ti ti-clock-play"></i> الأحداث الجارية</h4>
+          <ul class="active-events" id="activeEvents"></ul>
+          <div class="ai-box">
+            <h4 class="sub-title"><i class="ti ti-sparkles"></i> الذكاء الاصطناعي (Gemini)</h4>
+            <p id="aiInfo" class="note"></p>
+            <label class="toggle"><input type="checkbox" id="aiToggle" checked> <span>تفعيل الحوارات والأفكار العميقة</span></label>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ملف الساكن -->
+  <div id="inspector" class="drawer glass" aria-hidden="true">
+    <button class="drawer-close icon-btn" id="inspClose" title="إغلاق"><i class="ti ti-x"></i></button>
+    <div id="inspBody"></div>
+  </div>
+
+  <!-- نافذة تأكيد -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-card glass">
+      <h3 id="modalTitle"></h3>
+      <p id="modalText"></p>
+      <div class="form-actions">
+        <button class="btn danger" id="modalOk">نعم</button>
+        <button class="btn" id="modalCancel">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="resident.js"></script>
+  <script src="events.js"></script>
+  <script src="engine.js"></script>
+  <script src="storage.js"></script>
+  <script src="ai.js"></script>
+  <script src="sprites.js"></script>
+  <script src="ui.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

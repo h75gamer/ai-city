@@ -118,7 +118,7 @@ async function runAI(state) {
     if (text) AC.feed(state, 'ai', text.replace(/\n{2,}/g, '\n').slice(0, 400), b ? [a.id, b.id] : [a.id], { ai: true });
   }
   // أفكار أعمق لبعض السكان
-  const free = state.residents.filter(r => r.status === 'free').sort(() => Math.random() - 0.5).slice(0, Math.max(0, CONFIG.maxAiCalls - calls));
+  const free = state.residents.filter(r => r.status === 'free' && !r.npc).sort(() => Math.random() - 0.5).slice(0, Math.max(0, CONFIG.maxAiCalls - calls));
   for (const r of free) {
     const rels = Object.entries(r.rel).map(([id, rel]) => ({ o: AC.byId(state, +id), rel })).filter(x => x.o)
       .sort((x, y) => Math.abs(y.rel.aff) - Math.abs(x.rel.aff)).slice(0, 5)
@@ -146,7 +146,7 @@ function applyCommand(state, body) {
     const age = U.clamp(parseInt(cmd.age, 10) || 28, 18, 85);
     const cls = ['poor', 'middle', 'rich'].includes(cmd.cls) ? cmd.cls : 'middle';
     const traits = (Array.isArray(cmd.traits) ? cmd.traits : []).filter(t => AC.TRAITS[t]).slice(0, 3);
-    const r = AC.createResident(state, { name, gender, age, cls, traits });
+    const r = AC.createResident(state, { name, gender, age, cls, traits, npc: true });
     state.residents.push(r);
     AC.feed(state, 'city', `وصل ساكن جديد للمدينة: ${r.name} (${r.age} سنة، ${AC.CLASSES[r.cls].label}) وسكن في ${AC.PLACES[r.home].name}.`, [r.id]);
     AC.addHistory(r, state, 'وصل المدينة');

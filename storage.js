@@ -18,7 +18,7 @@ AC.newState = function () {
     stats: { crimesToday: 0, crimesTotal: 0 },
     settings: { speed: 1, theme: 'dark', aiEnabled: true }
   };
-  AC.STARTER_RESIDENTS.forEach(s => {
+  AC.STARTER_RESIDENTS.concat(AC.NPC_RESIDENTS || []).forEach(s => {
     const r = AC.createResident(state, s);
     state.residents.push(r);
   });

@@ -16,14 +16,14 @@ const vm = require('vm');
 //  ⚙️  الإعدادات
 // ---------------------------------------------------------------------
 const CONFIG = {
-  tickMinutes: 15,           // كل فترة (صباح/ظهر/مساء/ليل) = ربع ساعة حقيقية → اليوم = ساعة
+  tickMinutes: 5,            // كل فترة = 5 دقائق حقيقية → اليوم = 20 دقيقة
   maxCatchUp: 96,            // أقصى عدد فترات يعوّضها لو تأخر التشغيل
   feedKeep: 1000,            // عدد الأحداث في state.json (الأقدم ينتقل للأرشيف)
   archiveDir: 'archive',
   apiKey: process.env.GEMINI_API_KEY || '',
   model: process.env.GEMINI_MODEL || 'gemini-flash-latest',
   fallbackModel: 'gemini-flash-lite-latest',
-  maxAiCalls: 5
+  maxAiCalls: 2
 };
 
 const STATE_FILE = path.join(__dirname, 'state.json');
@@ -107,7 +107,7 @@ async function runAI(state) {
   if (!CONFIG.apiKey) return;
   let calls = 0;
   for (const job of aiQueue) {
-    if (calls >= 3) break;
+    if (calls >= 2) break;
     const a = AC.byId(state, job.a), b = job.b ? AC.byId(state, job.b) : null;
     if (!a) continue;
     const prompt = b
@@ -118,7 +118,7 @@ async function runAI(state) {
     if (text) AC.feed(state, 'ai', text.replace(/\n{2,}/g, '\n').slice(0, 400), b ? [a.id, b.id] : [a.id], { ai: true });
   }
   // أفكار أعمق لبعض السكان
-  const free = state.residents.filter(r => r.status === 'free').sort(() => Math.random() - 0.5).slice(0, CONFIG.maxAiCalls - calls);
+  const free = state.residents.filter(r => r.status === 'free').sort(() => Math.random() - 0.5).slice(0, Math.max(0, CONFIG.maxAiCalls - calls));
   for (const r of free) {
     const rels = Object.entries(r.rel).map(([id, rel]) => ({ o: AC.byId(state, +id), rel })).filter(x => x.o)
       .sort((x, y) => Math.abs(y.rel.aff) - Math.abs(x.rel.aff)).slice(0, 5)

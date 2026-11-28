@@ -89,7 +89,7 @@ async function gemini(model, prompt) {
 async function ask(prompt) {
   try {
     try { return await gemini(CONFIG.model, prompt); }
-    catch (e) { if (e.status === 404 || e.status === 400) return await gemini(CONFIG.fallbackModel, prompt); throw e; }
+    catch (e) { if ([400, 404, 429, 500, 503].includes(e.status)) return await gemini(CONFIG.fallbackModel, prompt); throw e; }
   } catch (e) {
     console.error('[Gemini]', e.message);
     return null;

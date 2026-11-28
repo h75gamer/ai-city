@@ -94,6 +94,9 @@ AC.createResident = function (state, opts) {
     thought: 'وصلت المدينة للتو... خلني أشوف وش الوضع هنا.',
     aiThought: null,
     stats: { crimes: 0, caught: 0, deals: 0 },
+    tier: opts.tier || null,
+    bio: opts.bio || null,
+    npc: Boolean(opts.npc),
     bornT: state.T,
     x: 0, y: 0, path: [], face: 1
   };

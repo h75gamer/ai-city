@@ -86,10 +86,10 @@ AC.live = {
 
   // أمر من المؤسس → صفحة GitHub Issue جاهزة، تضغط Submit وبس
   command(obj, title) {
-    const body = 'أمر للمدينة — اضغط «Submit new issue» بدون تعديل:\n\n' + JSON.stringify(obj);
+    const body = 'أمر للمدينة — اضغط «Create» بدون تعديل:\n\n' + JSON.stringify(obj);
     const url = `https://github.com/${this.repo}/issues/new?title=${encodeURIComponent('AI City: ' + title)}&body=${encodeURIComponent(body)}`;
     window.open(url, '_blank', 'noopener');
-    AC.ui.toast('انفتحت صفحة GitHub — اضغط Submit new issue، والأمر يتنفذ خلال دقيقة أو دقيقتين');
+    AC.ui.toast('انفتحت صفحة GitHub — اضغط Create، والأمر يتنفذ خلال دقيقة أو دقيقتين');
   },
 
   progress(state) {

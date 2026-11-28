@@ -2,7 +2,7 @@ name: AI City Live
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
   issues:
     types: [opened]
